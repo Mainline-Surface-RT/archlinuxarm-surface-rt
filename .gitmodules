@@ -1,0 +1,6 @@
+[submodule "sources/kernel"]
+	path = sources/kernel
+	url = https://github.com/Mainline-Surface-RT/linux-surface-rt.git
+[submodule "sources/mesa"]
+	path = sources/mesa
+	url = https://github.com/Mainline-Surface-RT/mesa-grate-surface-rt.git

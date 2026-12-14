@@ -1,0 +1,18 @@
+pkgname=surface-rt-audio
+pkgver=1
+pkgrel=3
+pkgdesc='ALSA UCM configuration for the Microsoft Surface RT'
+arch=('any')
+license=('BSD-3-Clause')
+depends=('alsa-ucm-conf')
+source=('Surface-RT.conf' 'Surface-RT-HiFi.conf')
+
+package() {
+    local ucm="$pkgdir/usr/share/alsa/ucm2"
+    install -Dm644 "$srcdir/Surface-RT.conf" "$ucm/Tegra/wm8962/Surface-RT.conf"
+    install -Dm644 "$srcdir/Surface-RT-HiFi.conf" "$ucm/Tegra/wm8962/Surface-RT-HiFi.conf"
+    install -d "$ucm/conf.d/tegra"
+    ln -s '../../Tegra/wm8962/Surface-RT.conf' "$ucm/conf.d/tegra/Microsoft-SurfacewithWindowsRT-PV.conf"
+}
+sha256sums=('21f6bf797d8021dd401ce7d21978cfbccf8904b4ee249ae0c8939d84b520cb52'
+            '66719bdbf986a72c23bce8e56e3e656030461d4e24ba8720bc3ecbad1968fdc3')

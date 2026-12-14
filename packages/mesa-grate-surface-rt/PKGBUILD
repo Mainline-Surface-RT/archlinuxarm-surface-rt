@@ -1,0 +1,30 @@
+pkgname=mesa-grate-surface-rt
+pkgver=26.2.3.20261119
+pkgrel=85
+epoch=1
+pkgdesc='Mesa Grate graphics driver for Microsoft Surface RT'
+arch=('armv7h')
+url='https://github.com/Mainline-Surface-RT/mesa-grate-surface-rt'
+license=('MIT' 'BSD-3-Clause' 'SGI-B-2.0')
+depends=('expat' 'libdrm' 'libelf' 'libgcc' 'libstdc++' 'libglvnd'
+         'libx11' 'libxcb' 'libxext' 'libxshmfence' 'libxxf86vm'
+         'libxrandr' 'lm_sensors' 'spirv-tools' 'wayland' 'zlib' 'zstd')
+makedepends=('bison' 'flex' 'meson' 'ninja' 'pkgconf' 'python-mako' 'python-packaging'
+             'wayland-protocols' 'xorgproto')
+provides=('mesa=1:26.2.3' 'mesa-libgl=1:26.2.3' 'opengl-driver')
+conflicts=('mesa' 'mesa-libgl')
+options=('!strip' '!debug')
+
+build() {
+  local project="$startdir/../.."
+  if [[ ! -f "$project/build/mesa-arm/build.ninja" ]]; then
+    python3 "$project/tools/configure_mesa_arm.py"
+  fi
+  ninja -C "$project/build/mesa-arm" -j"${JOBS:-2}"
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C "$startdir/../../build/mesa-arm" --no-rebuild
+  install -Dm644 "$startdir/../../sources/mesa/docs/license.rst" \
+    "$pkgdir/usr/share/licenses/$pkgname/license.rst"
+}

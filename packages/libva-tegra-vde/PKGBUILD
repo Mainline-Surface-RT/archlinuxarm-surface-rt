@@ -1,0 +1,27 @@
+pkgname=libva-tegra-vde
+pkgver=0.1.0.r20261107
+pkgrel=6
+pkgdesc='VA-API driver for Tegra VDE'
+arch=('armv7h')
+url='https://github.com/Halhadus/va-v4l2'
+license=('GPL-3.0-or-later' 'LGPL-2.1-or-later' 'MIT')
+depends=('libva>=2.23' 'libdrm' 'mesa')
+makedepends=('meson' 'ninja' 'pkgconf')
+options=('!debug')
+
+build() {
+  arch-meson "$startdir/../../vendor/va-v4l2" "$srcdir/build" \
+    -Ddriverdir=/usr/lib/dri -Dhardware_tests=disabled
+  meson compile -C "$srcdir/build"
+}
+
+check() {
+  meson test -C "$srcdir/build" --print-errorlogs
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C "$srcdir/build" --no-rebuild
+  mv "$pkgdir/usr/lib/dri/v4l2_drv_video.so" "$pkgdir/usr/lib/dri/tegra_drv_video.so"
+  install -Dm644 "$startdir/../../vendor/va-v4l2/"{COPYING,LICENSES/LGPL-2.1-or-later.txt,LICENSES/MIT.txt} \
+    -t "$pkgdir/usr/share/licenses/$pkgname"
+}

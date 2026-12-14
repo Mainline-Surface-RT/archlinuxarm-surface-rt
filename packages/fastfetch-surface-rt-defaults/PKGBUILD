@@ -1,0 +1,14 @@
+pkgname=fastfetch-surface-rt-defaults
+pkgver=1
+pkgrel=1
+pkgdesc='Default Fastfetch profile for Microsoft Surface RT'
+arch=('armv7h')
+license=('0BSD')
+depends=('fastfetch>=2.63.1')
+backup=('etc/xdg/fastfetch/config.jsonc')
+source=('config.jsonc')
+sha256sums=('f68249c0b9d221c47172394d9befaab410da3c48926bb3601a7ee369c587f3e9')
+
+package() {
+  install -Dm644 "$srcdir/config.jsonc" "$pkgdir/etc/xdg/fastfetch/config.jsonc"
+}

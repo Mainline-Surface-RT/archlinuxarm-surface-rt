@@ -1,0 +1,10 @@
+--- a/src/libcamera/pipeline/simple/simple.cpp
++++ b/src/libcamera/pipeline/simple/simple.cpp
+@@ -265,6 +265,7 @@
+ 	{ "mxc-isi", {}, false },
+ 	{ "qcom-camss", {}, true },
+ 	{ "sun6i-csi", {}, false },
++	{ "tegra-video", {}, true },
+ };
+ 
+ bool isRaw(const StreamConfiguration &cfg)

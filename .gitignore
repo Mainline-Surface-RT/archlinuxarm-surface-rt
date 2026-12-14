@@ -1,0 +1,7 @@
+/build/
+/firmware/
+/rootfs/
+*.pkg.tar.*
+**/pkg/
+__pycache__/
+*.py[cod]

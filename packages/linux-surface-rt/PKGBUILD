@@ -1,0 +1,37 @@
+pkgname=linux-surface-rt
+pkgver=7.0.1.20261114
+pkgrel=1
+pkgdesc='Linux kernel for Microsoft Surface RT'
+arch=('armv7h')
+url='https://github.com/Mainline-Surface-RT/linux-surface-rt'
+license=('GPL-2.0-only')
+depends=('coreutils' 'kmod')
+makedepends=('bc' 'bison' 'clang' 'flex' 'lld' 'llvm' 'openssl')
+provides=('linux' 'linux-armv7')
+conflicts=('linux-armv7')
+options=('!strip' '!debug')
+
+build() {
+  JOBS="${JOBS:-2}" bash "$startdir/../../tools/build_kernel.sh"
+}
+
+package() {
+  local project="$startdir/../.."
+  local build_dir="$project/build/kernel"
+  local release
+  release=$(cat "$build_dir/include/config/kernel.release")
+  mkdir -p "$pkgdir/usr/lib"
+  ln -s usr/lib "$pkgdir/lib"
+  make -C "$project/sources/kernel" O="$build_dir" \
+    ARCH=arm LLVM=1 LLVM_IAS=1 LOCALVERSION= CROSS_COMPILE="${CROSS_COMPILE-arm-linux-gnueabihf-}" \
+    INSTALL_MOD_PATH="$pkgdir" INSTALL_MOD_STRIP=1 DEPMOD=/usr/bin/true modules_install
+  rm "$pkgdir/lib"
+  rm -f "$pkgdir/usr/lib/modules/$release/build" "$pkgdir/usr/lib/modules/$release/source"
+  depmod -b "$pkgdir" -m /usr/lib/modules "$release"
+  install -Dm644 "$build_dir/arch/arm/boot/zImage" "$pkgdir/boot/zImage-arch"
+  install -Dm644 "$build_dir/.config" "$pkgdir/usr/lib/modules/$release/config"
+  install -Dm644 "$build_dir/arch/arm/boot/dts/nvidia/tegra30-microsoft-surface-rt-efi-2gb.dtb" \
+    "$pkgdir/boot/tegra30-surface-rt-arch-2gb.dtb"
+  install -Dm644 "$build_dir/arch/arm/boot/dts/nvidia/tegra30-microsoft-surface-rt-efi.dtb" \
+    "$pkgdir/boot/tegra30-surface-rt-arch-efi-1gb.dtb"
+}

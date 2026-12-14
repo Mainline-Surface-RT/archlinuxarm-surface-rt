@@ -1,0 +1,17 @@
+[Unit]
+Description=Surface RT Marvell Bluetooth UART
+ConditionKernelCommandLine=mwifiex_sdio.firmware_name=mrvl/sd8797_btuart.bin
+Requires=dev-ttyTHS1.device sys-subsystem-net-devices-mlan0.device
+After=dev-ttyTHS1.device sys-subsystem-net-devices-mlan0.device
+Wants=bluetooth.service
+Before=bluetooth.service
+
+[Service]
+Type=exec
+ExecStartPre=/usr/bin/modprobe hci_uart
+ExecStart=/usr/bin/btattach -B /dev/ttyTHS1 -P h4 -S 3000000
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
